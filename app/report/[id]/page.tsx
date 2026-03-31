@@ -2,10 +2,12 @@ import { notFound } from 'next/navigation'
 import db from '@/lib/db'
 import ReportView from '@/components/ReportView'
 
-export default async function ReportPage({ params }: { params: { id: string } }) {
+export default async function ReportPage(props: { params: Promise<{ id: string }> }) {
+  const { id } = await props.params
+
   const { rows } = await db.query(
     'SELECT id, status, company_name, result, error_msg FROM reports WHERE id=$1',
-    [params.id]
+    [id]
   )
 
   if (rows.length === 0) notFound()
