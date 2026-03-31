@@ -1,10 +1,12 @@
 import { NextRequest } from 'next/server'
 import db from '@/lib/db'
 
-export async function GET(_req: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(_req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const { id } = await props.params
+
   const { rows } = await db.query(
     'SELECT id, status, company_name, career_stage, result, error_msg, created_at FROM reports WHERE id=$1',
-    [params.id]
+    [id]
   )
 
   if (rows.length === 0) {
