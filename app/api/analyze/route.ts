@@ -55,15 +55,17 @@ export async function POST(req: NextRequest) {
 
       try {
         for await (const chunk of analyzeCompany({ companyName, careerStage, jd, reviews, other })) {
-          if (chunk.startsWith('\n__REPORT__')) {
+          if (typeof chunk === 'object' && chunk.type === 'report') {
             // Final validated report — persist to DB
-            const report = JSON.parse(chunk.replace('\n__REPORT__', ''))
             await db.query(
               'UPDATE reports SET status=$1, result=$2 WHERE id=$3',
-              ['done', JSON.stringify(report), id]
+              ['done', JSON.stringify(chunk.data), id]
             )
+            // Also send the report as JSON string for SSE clients expecting string chunks
+            controller.enqueue(encoder.encode(`\n__REPORT__${JSON.stringify(chunk.data)}`))
+          } else if (typeof chunk === 'string') {
+            controller.enqueue(encoder.encode(chunk))
           }
-          controller.enqueue(encoder.encode(chunk))
         }
       } catch (err) {
         const msg = err instanceof Error ? err.message : 'Unknown error'
