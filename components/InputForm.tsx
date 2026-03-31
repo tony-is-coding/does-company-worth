@@ -3,6 +3,18 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 
+/**
+ * Generate HMAC-SHA256 token for API authentication
+ *
+ * SECURITY LIMITATION: This uses NEXT_PUBLIC_HMAC_SECRET which is visible in the browser.
+ * This provides minimal security — it prevents casual API abuse but cannot prevent
+ * determined attackers from generating valid tokens. Real security is provided by:
+ * 1. Server-side IP-based rate limiting (see lib/rateLimit.ts)
+ * 2. The analysis itself requires a real Claude API call (cost barrier)
+ *
+ * If you need stronger authentication, implement server-side session management
+ * and generate tokens server-side instead of exposing the secret to the client.
+ */
 async function generateHmac(secret: string, body: string): Promise<string> {
   const enc = new TextEncoder()
   const key = await crypto.subtle.importKey(

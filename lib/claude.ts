@@ -77,7 +77,7 @@ export async function* analyzeCompany(params: {
   jd: string
   reviews: string
   other: string
-}): AsyncGenerator<string> {
+}): AsyncGenerator<string | { type: 'report'; data: AnalysisReport }> {
   const userContent = `公司名称：${params.companyName}
 
 <user_input>
@@ -112,5 +112,5 @@ ${truncate(params.other)}
   if (!jsonMatch) throw new Error('No JSON found in Claude response')
   const parsed = ReportSchema.parse(JSON.parse(jsonMatch[0]))
   // attach validated result as final sentinel chunk
-  yield `\n__REPORT__${JSON.stringify(parsed)}`
+  yield { type: 'report', data: parsed }
 }
